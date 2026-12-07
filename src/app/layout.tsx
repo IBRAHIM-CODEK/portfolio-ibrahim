@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Bitcount_Prop_Single } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// The "machine voice": labels, numbers, the rotating word and the name wordmark.
+const bitcount = Bitcount_Prop_Single({
+  variable: "--font-bitcount",
   subsets: ["latin"],
   display: "swap",
 });
@@ -19,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} scroll-smooth`}>
+    <html lang="en" className={`${inter.variable} ${bitcount.variable} scroll-smooth`}>
       <head>
         <noscript>
           <style>{`[data-intro]{visibility:visible !important}`}</style>

@@ -40,13 +40,13 @@ export const Header = () => {
       className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[#F4F4F2]/80 border-b border-[#1C1C1A]/10"
     >
       <div className="max-w-[1400px] mx-auto px-6 py-6 flex justify-between items-center">
-        <a href="#" className="text-[20px] font-bold tracking-tight text-[#1C1C1A] focus-ring">IM©</a>
+        <a href="#" className="font-pixel text-[20px] font-bold text-[#1C1C1A] focus-ring">IM©</a>
         <nav className="hidden md:flex gap-8">
           {NAV.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="text-[14px] uppercase tracking-wide font-medium text-[#1C1C1A] hover:opacity-60 transition-opacity focus-ring"
+              className="font-pixel text-[14px] uppercase font-medium text-[#1C1C1A] hover:opacity-60 transition-opacity focus-ring"
             >
               {item.label}
             </a>
@@ -80,7 +80,7 @@ export const EditorialSection = ({
         <div className="md:col-span-3">
           <h2
             data-section-label
-            className="sticky top-32 text-[12px] uppercase tracking-ultra-wide font-semibold opacity-60 text-[#1C1C1A]"
+            className="font-pixel sticky top-32 text-[13px] uppercase font-semibold opacity-60 text-[#1C1C1A]"
           >
             <Rise>
               <span className="tabular-nums mr-3">{index}</span>

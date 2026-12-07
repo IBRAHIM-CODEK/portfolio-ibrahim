@@ -21,3 +21,8 @@ Backend and database skills are foundational only and shouldn't invite questioni
 - Spec strip reads "Frontend Development" and "React, Next.js, Tailwind CSS, JavaScript".
 - Stack section: Frontend, Languages, and Tools stay large. Backend and Database & ORM (SQL moved here) sit under a small "Also familiar with" caption in small, 50%-opacity type.
 - Project categories name the interface (Dashboard UI, Admin UI, Editorial UI); UI bullets come first and backend detail stays inside the panels.
+
+## Revision: type pairing
+- Inter stays the human voice: statement, rotating word, project titles, prose.
+- Bitcount Prop Single is the machine voice: logo, nav, section labels, project numbers and categories, hero strip, stack labels, social links, footer, and the name wordmark (uppercase, since the lowercase pixel "m" reads as "rn").
+- Bitcount as the global font was considered and rejected: pixel letterforms hurt long-form readability and would change the site's calm tone.

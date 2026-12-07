@@ -9,6 +9,21 @@
   --font-sans: var(--font-inter);
 }
 
+/*
+ * Two voices: Inter is the human voice (statements, titles, prose) and
+ * Bitcount is the machine voice (small readouts, numbers, the name).
+ * Pixel letterforms need a little air at small sizes, so these override
+ * the tight/wide tracking utilities they sit next to.
+ */
+.font-pixel {
+  font-family: var(--font-bitcount), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+}
+.font-pixel-display {
+  font-family: var(--font-bitcount), ui-monospace, monospace;
+  letter-spacing: -0.01em;
+}
+
 body {
   background-color: var(--bg-color);
   color: var(--fg-color);
