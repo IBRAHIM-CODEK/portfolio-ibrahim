@@ -41,41 +41,49 @@ const FAMILIAR = [
   },
 ];
 
+/**
+ * Project copy: one plain sentence on what it is, then what a visitor would see
+ * and use. Backend detail stays muted (see the "quiet" tech list).
+ */
 const PROJECTS = [
   {
     title: "Planora",
     category: "Next.js / Dashboard UI",
     summary:
-      "An AI-powered project management platform featuring role-based access control (RBAC) and dynamic workload tracking.",
+      "An AI-powered project management app where teams plan their work and see who is working on what.",
     points: [
-      "Developed responsive dashboards and dynamic task boards to visualize workload distribution and streamline team collaboration.",
-      "Architected full-stack workflows using Next.js, PostgreSQL, and Prisma ORM to seamlessly manage tasks, teams, and role-specific permissions.",
+      "Dashboards and task boards that show each person's workload at a glance.",
+      "Role-based access, so every team member only sees and does what their role allows.",
     ],
-    tech: "Next.js, PostgreSQL, Prisma ORM",
+    tech: ["Next.js"],
+    quietTech: ["PostgreSQL", "Prisma ORM"],
     link: "https://github.com/IBRAHIM-CODEK/Planora/tree/new-repo",
   },
   {
     title: "Form Factor",
     category: "React / Admin UI",
     summary:
-      "A react-express gym management system for managing members, check-ins, and equipment inventory.",
+      "A gym management app that helps staff keep track of members, check-ins and equipment in one place.",
     points: [
-      "Designed a database schema to track members, schedules, and equipment.",
-      "Implemented JWT authentication with password hashing to secure admin features.",
+      "A React admin interface for managing members, daily check-ins and the equipment inventory.",
+      "Admin features are secured behind a login.",
     ],
-    tech: "React, Express, SQLite, Node.js",
+    tech: ["React"],
+    quietTech: ["Express", "Node.js", "SQLite"],
     link: "https://github.com/IBRAHIM-CODEK/next-js-gym-management-system",
   },
   {
     title: "Inkwell",
     category: "Next.js / Editorial UI",
     summary:
-      "Personalised Long-Form Writing Platform where users publish long-form articles.",
+      "A personalised writing platform where people write and publish long-form articles.",
     points: [
-      "Developed a rich text editor and real-time notifications system.",
-      "Created responsive UIs and robust backend using Next.js, PostgreSQL and Prisma ORM.",
+      "A rich text editor for writing and formatting articles.",
+      "Real-time notifications that appear instantly, without refreshing the page.",
+      "Responsive pages that work on any screen size.",
     ],
-    tech: "Next.js (Fullstack), PostgreSQL, Prisma ORM",
+    tech: ["Next.js"],
+    quietTech: ["PostgreSQL", "Prisma ORM"],
     link: "https://github.com/IBRAHIM-CODEK/inkwell",
   },
 ];
@@ -155,7 +163,7 @@ const ProjectRow = ({
       >
         <span
           data-category
-          className="col-span-2 md:col-span-1 self-start md:self-end md:pb-[0.9vw] text-[14px] tabular-nums font-medium opacity-60"
+          className="col-span-2 md:col-span-1 self-start md:self-end md:pb-[0.9vw] font-pixel text-[14px] tabular-nums font-medium opacity-60"
         >
           {pad(index)}
         </span>
@@ -176,7 +184,7 @@ const ProjectRow = ({
         </h3>
         <span
           data-category
-          className="col-span-10 col-start-3 md:col-start-auto md:col-span-3 md:text-right md:pb-[0.9vw] text-[14px] uppercase tracking-wide opacity-60 font-medium"
+          className="col-span-10 col-start-3 md:col-start-auto md:col-span-3 md:text-right md:pb-[0.9vw] font-pixel text-[14px] uppercase opacity-60 font-medium"
         >
           {project.category}
         </span>
@@ -222,10 +230,16 @@ const ProjectRow = ({
             </a>
           </div>
           <div data-panel-item className="col-span-12 md:col-span-4 md:text-right">
-            <span className="block text-[12px] uppercase tracking-ultra-wide font-semibold opacity-60 mb-2">
+            <span className="block font-pixel text-[13px] uppercase font-semibold opacity-60 mb-2">
               Tech Stack
             </span>
-            <span className="text-[16px] font-medium leading-[1.6]">{project.tech}</span>
+            <span className="text-[16px] font-medium leading-[1.6]">
+              {project.tech.join(", ")}
+              <span className="font-normal opacity-50">
+                {", "}
+                {project.quietTech.join(", ")}
+              </span>
+            </span>
           </div>
         </div>
       </div>
@@ -247,7 +261,7 @@ const StackRow = ({
     <Rule />
     <div className={`grid grid-cols-12 gap-x-4 gap-y-2 ${muted ? "py-4" : "py-6 lg:py-8"}`}>
       <span
-        className={`col-span-12 md:col-span-4 text-[12px] uppercase tracking-ultra-wide font-semibold ${muted ? "opacity-40 md:pt-0.5" : "opacity-60 md:pt-2"}`}
+        className={`col-span-12 md:col-span-4 font-pixel text-[13px] uppercase font-semibold ${muted ? "opacity-40 md:pt-0.5" : "opacity-60 md:pt-2"}`}
       >
         <Rise>{label}</Rise>
       </span>
@@ -598,7 +612,7 @@ export default function Home() {
 
           <div data-hero-meta data-intro>
             <Rule className="mb-6" />
-            <div className="grid grid-cols-12 gap-x-4 gap-y-4 text-[12px] uppercase tracking-ultra-wide font-semibold">
+            <div className="grid grid-cols-12 gap-x-4 gap-y-4 font-pixel text-[13px] uppercase font-semibold">
               <span data-meta-item className="col-span-6 md:col-span-3 opacity-60">
                 Frontend Development
               </span>
@@ -619,7 +633,7 @@ export default function Home() {
           <h1
             data-hero-name
             data-intro
-            className="mt-6 lg:mt-8 text-[11.4vw] leading-[0.85] tracking-ultra-tight font-medium whitespace-nowrap overflow-hidden"
+            className="mt-6 lg:mt-8 font-pixel-display uppercase text-[11.4vw] leading-[0.9] font-medium whitespace-nowrap overflow-hidden"
           >
             <span data-name-inner className="inline-block w-max">
               <span className="block md:inline">Ibrahim</span>{" "}
@@ -650,7 +664,7 @@ export default function Home() {
             ))}
             <div data-stack-row>
               <Rule />
-              <span className="block pt-12 pb-3 text-[12px] uppercase tracking-ultra-wide font-semibold opacity-40">
+              <span className="block pt-12 pb-3 font-pixel text-[13px] uppercase font-semibold opacity-40">
                 <Rise>Also familiar with</Rise>
               </span>
             </div>
@@ -706,7 +720,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-social
-                  className="text-[25px] uppercase tracking-wide font-medium hover:opacity-60 transition-opacity focus-ring"
+                  className="font-pixel text-[25px] uppercase font-medium hover:opacity-60 transition-opacity focus-ring"
                 >
                   {s.label}
                 </a>
@@ -719,7 +733,7 @@ export default function Home() {
       {/* FOOTER: a quiet colophon to close the page */}
       <footer data-footer className="w-full max-w-[1400px] mx-auto px-6 pb-8">
         <Rule className="mb-6" />
-        <div className="flex justify-between items-center text-[12px] uppercase tracking-ultra-wide font-semibold">
+        <div className="flex justify-between items-center font-pixel text-[13px] uppercase font-semibold">
           <span data-footer-item className="opacity-60">
             © {new Date().getFullYear()} Ibrahim Muhammad
           </span>
