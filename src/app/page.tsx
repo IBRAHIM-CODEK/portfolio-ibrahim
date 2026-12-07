@@ -163,11 +163,11 @@ const ProjectRow = ({
       >
         <span
           data-category
-          className="col-span-2 md:col-span-1 self-start md:self-end md:pb-[0.9vw] font-pixel text-[14px] tabular-nums font-medium opacity-60"
+          className="col-span-2 md:col-span-1 self-start md:self-end md:pb-[0.9vw] text-[14px] tabular-nums font-medium opacity-60"
         >
           {pad(index)}
         </span>
-        <h3 className="font-display col-span-10 md:col-span-8 text-[32px] md:text-[5vw] tracking-ultra-tight font-medium flex items-center gap-4 lg:gap-8">
+        <h3 className="col-span-10 md:col-span-8 text-[32px] md:text-[5vw] tracking-ultra-tight font-medium flex items-center gap-4 lg:gap-8">
           <Rise>{project.title}</Rise>
           <svg
             className={`shrink-0 w-8 h-8 md:w-12 md:h-12 transition-all duration-300 ${isOpen ? "rotate-180 opacity-100" : "opacity-20 group-hover:opacity-100 group-hover:translate-y-1"}`}
@@ -184,7 +184,7 @@ const ProjectRow = ({
         </h3>
         <span
           data-category
-          className="col-span-10 col-start-3 md:col-start-auto md:col-span-3 md:text-right md:pb-[0.9vw] font-pixel text-[14px] uppercase opacity-60 font-medium"
+          className="col-span-10 col-start-3 md:col-start-auto md:col-span-3 md:text-right md:pb-[0.9vw] text-[14px] opacity-60 font-medium"
         >
           {project.category}
         </span>
@@ -211,9 +211,9 @@ const ProjectRow = ({
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[14px] uppercase tracking-wide font-bold hover:opacity-60 transition-opacity border-b-2 border-[#1C1C1A] pb-1 focus-ring"
+              className="inline-flex items-center gap-2 text-[14px] font-semibold hover:opacity-60 transition-opacity border-b-2 border-[#1C1C1A] pb-1 focus-ring"
             >
-              View Repository
+              View repository
               <svg
                 className="w-4 h-4"
                 viewBox="0 0 24 24"
@@ -230,8 +230,8 @@ const ProjectRow = ({
             </a>
           </div>
           <div data-panel-item className="col-span-12 md:col-span-4 md:text-right">
-            <span className="block font-pixel text-[13px] uppercase font-semibold opacity-60 mb-2">
-              Tech Stack
+            <span className="block text-[13px] font-semibold opacity-60 mb-2">
+              Tech stack
             </span>
             <span className="text-[16px] font-medium leading-[1.6]">
               {project.tech.join(", ")}
@@ -261,7 +261,7 @@ const StackRow = ({
     <Rule />
     <div className={`grid grid-cols-12 gap-x-4 gap-y-2 ${muted ? "py-4" : "py-6 lg:py-8"}`}>
       <span
-        className={`col-span-12 md:col-span-4 font-pixel text-[13px] uppercase font-semibold ${muted ? "opacity-40 md:pt-0.5" : "opacity-60 md:pt-2"}`}
+        className={`col-span-12 md:col-span-4 text-[13px] font-semibold ${muted ? "opacity-40 md:pt-0.5" : "opacity-60 md:pt-2"}`}
       >
         <Rise>{label}</Rise>
       </span>
@@ -545,7 +545,7 @@ export default function Home() {
           .timeline({
             scrollTrigger: { trigger: "[data-contact]", start: "top 85%", once: true },
           })
-          .from("[data-contact] [data-rise]", { yPercent: 110, duration: 1.4 });
+          .from("[data-contact] [data-rise]", { yPercent: 110, duration: 1.4, stagger: 0.12 });
         settleIn(contactTl, "[data-social]", 20, 0.35);
 
         /* Footer: the closing rule draws and the colophon settles. */
@@ -585,12 +585,12 @@ export default function Home() {
             <p
               data-hero-title
               data-intro
-              className="font-display text-[10vw] md:text-[5.2vw] leading-[1.1] tracking-ultra-tight font-medium"
+              className="text-[10vw] md:text-[5.2vw] leading-[1.1] tracking-ultra-tight font-medium"
             >
               {/* Each disc is locked to its neighbouring word so it never starts a line alone. */}
-              I build clean{" "}
+              <span className="font-serif-italic">I build clean</span>{" "}
               <span className="whitespace-nowrap">
-                interfaces{" "}
+                <span className="font-serif-italic">interfaces</span>{" "}
                 <HeroIcon onMouseEnter={spinIcon}>
                   <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                   <line x1="3" y1="9" x2="21" y2="9"></line>
@@ -612,9 +612,9 @@ export default function Home() {
 
           <div data-hero-meta data-intro>
             <Rule className="mb-6" />
-            <div className="grid grid-cols-12 gap-x-4 gap-y-4 font-pixel text-[13px] uppercase font-semibold">
+            <div className="grid grid-cols-12 gap-x-4 gap-y-4 text-[13px] font-semibold">
               <span data-meta-item className="col-span-6 md:col-span-3 opacity-60">
-                Frontend Development
+                Frontend development
               </span>
               <span data-meta-item className="hidden md:block md:col-span-6 opacity-60">
                 React, Next.js, Tailwind CSS, JavaScript
@@ -624,7 +624,7 @@ export default function Home() {
                 href="#work"
                 className="col-span-6 md:col-span-3 text-right opacity-60 hover:opacity-100 transition-opacity focus-ring"
               >
-                Selected Work ↓
+                Selected work ↓
               </a>
             </div>
           </div>
@@ -633,7 +633,7 @@ export default function Home() {
           <h1
             data-hero-name
             data-intro
-            className="mt-6 lg:mt-8 font-pixel-display uppercase text-[11.4vw] leading-[0.9] font-medium whitespace-nowrap overflow-hidden"
+            className="mt-6 lg:mt-8 text-[11.4vw] leading-[0.85] tracking-ultra-tight font-medium whitespace-nowrap overflow-hidden"
           >
             <span data-name-inner className="inline-block w-max">
               <span className="block md:inline">Ibrahim</span>{" "}
@@ -664,7 +664,7 @@ export default function Home() {
             ))}
             <div data-stack-row>
               <Rule />
-              <span className="block pt-12 pb-3 font-pixel text-[13px] uppercase font-semibold opacity-40">
+              <span className="block pt-12 pb-3 text-[13px] font-semibold opacity-40">
                 <Rise>Also familiar with</Rise>
               </span>
             </div>
@@ -687,7 +687,13 @@ export default function Home() {
           className="min-h-[50vh] flex flex-col justify-center"
         >
           <a href={`mailto:${EMAIL}`} data-contact className="block w-fit group focus-ring">
-            <span className="font-display text-[10vw] md:text-[5vw] leading-[1] tracking-ultra-tight font-medium flex items-center gap-4 md:gap-8">
+            {/* Size lives on the wrapper: the serif class scales 1.12em from it. */}
+            <span className="block text-[10vw] md:text-[5vw] leading-[1.05]">
+              <span className="block font-serif-italic">
+                <Rise>Let&apos;s work together.</Rise>
+              </span>
+            </span>
+            <span className="text-[10vw] md:text-[5vw] leading-[1] tracking-ultra-tight font-medium flex items-center gap-4 md:gap-8">
               <Rise>Send an Email</Rise>
               <svg
                 className="w-10 h-10 md:w-16 md:h-16 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
@@ -720,7 +726,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-social
-                  className="font-pixel text-[25px] uppercase font-medium hover:opacity-60 transition-opacity focus-ring"
+                  className="text-[25px] font-medium hover:opacity-60 transition-opacity focus-ring"
                 >
                   {s.label}
                 </a>
@@ -733,7 +739,7 @@ export default function Home() {
       {/* FOOTER: a quiet colophon to close the page */}
       <footer data-footer className="w-full max-w-[1400px] mx-auto px-6 pb-8">
         <Rule className="mb-6" />
-        <div className="flex justify-between items-center font-pixel text-[13px] uppercase font-semibold">
+        <div className="flex justify-between items-center text-[13px] font-semibold">
           <span data-footer-item className="opacity-60">
             © {new Date().getFullYear()} Ibrahim Muhammad
           </span>

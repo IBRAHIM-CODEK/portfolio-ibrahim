@@ -33,3 +33,11 @@ Decided by the site owner, replacing the Inter + Bitcount pairing above. Inter i
 - At display sizes the single-grid lowercase "m" splits into "rn" ("Forrn Factor", "Ernail"), and no axis fixes it. Bitcount Prop Double, the finer-grid cut, draws it correctly, so the hero statement, project titles and "Send an Email" use it (`.font-display`, regular weight).
 - The name wordmark stays Prop Single in uppercase.
 - Tight tracking was loosened (`--tracking-tight: 0`, ultra-tight to -0.01em) because pixel letterforms collide under Inter-tuned spacing.
+
+## Revision: serif + grotesk pairing (2026-12-08)
+The site owner rejected Bitcount, both as an accent and as the global font. This revision replaces both Bitcount revisions above, and follows the owner's reference: a high-contrast italic serif line sitting above a clean grotesk line, with small sentence-case labels.
+- Inter is the default font again: name, nav, labels, project titles, prose, "Send an Email". Tracking goes back to Inter-tuned values (ultra-tight is -0.04em).
+- Instrument Serif Italic (`.font-serif-italic`, set 1.12em larger to match Inter's x-height) is used only for emotive phrases. These are "I build clean interfaces" in the hero and a new "Let's work together." line above "Send an Email".
+- Size the serif through a wrapper element. Its em scaling would override a Tailwind text size placed on the same element.
+- Small labels are now sentence case at 13–14px: nav, section labels, strip, footer and socials. The all-caps, wide-tracked micro labels are gone.
+- There are no hover italics; the owner doesn't want them.

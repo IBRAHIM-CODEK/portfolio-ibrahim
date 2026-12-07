@@ -6,28 +6,20 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-bitcount), ui-monospace, monospace;
-  /* Pixel letterforms collide under Inter-style tight tracking. */
-  --tracking-tight: 0em;
+  --font-sans: var(--font-inter);
 }
 
 /*
- * Bitcount is the global font. These variants tune spacing: small uppercase
- * readouts get a little air, and the name wordmark sits slightly tight.
+ * Two voices, as in an editorial poster: Inter carries everything and stays
+ * easy to read; Instrument Serif Italic is reserved for a few emotive phrases.
+ * Set slightly larger so its small x-height matches Inter optically.
  */
-.font-pixel {
-  font-family: var(--font-bitcount), ui-monospace, monospace;
-  letter-spacing: 0.06em;
-}
-/* Large display lines (statement, project titles, contact) use the double grid. */
-.font-display {
-  font-family: var(--font-bitcount-display), var(--font-bitcount), ui-monospace, monospace;
-  /* Regular weight keeps the finer dot grid open; medium closes it up. */
+.font-serif-italic {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
   font-weight: 400;
-}
-.font-pixel-display {
-  font-family: var(--font-bitcount), ui-monospace, monospace;
-  letter-spacing: -0.01em;
+  font-size: 1.12em;
+  letter-spacing: -0.015em;
 }
 
 body {
@@ -51,7 +43,7 @@ body {
 
 /* Massive typography tracking helper */
 .tracking-ultra-tight {
-  letter-spacing: -0.01em;
+  letter-spacing: -0.04em;
 }
 
 .tracking-ultra-wide {

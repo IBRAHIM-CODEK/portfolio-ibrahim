@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import { Bitcount_Prop_Single, Bitcount_Prop_Double } from "next/font/google";
+import { Inter, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-// Bitcount is the site-wide typeface. At body sizes its pixel dots merge into
-// solid stepped strokes; at display sizes the dot-matrix structure shows.
-const bitcount = Bitcount_Prop_Single({
-  variable: "--font-bitcount",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
 });
 
-// The finer-grid cut for large display lines: the single-grid lowercase "m"
-// splits into "rn" at big sizes, the double grid draws it properly.
-const bitcountDisplay = Bitcount_Prop_Double({
-  variable: "--font-bitcount-display",
+// The expressive voice: a narrow, high-contrast italic serif for a few
+// emotive phrases, set against Inter (as in an editorial poster).
+const serif = Instrument_Serif({
+  variable: "--font-serif",
   subsets: ["latin"],
+  weight: "400",
+  style: ["italic"],
   display: "swap",
 });
 
@@ -29,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${bitcount.variable} ${bitcountDisplay.variable} scroll-smooth`}>
+    <html lang="en" className={`${inter.variable} ${serif.variable} scroll-smooth`}>
       <head>
         <noscript>
           <style>{`[data-intro]{visibility:visible !important}`}</style>
