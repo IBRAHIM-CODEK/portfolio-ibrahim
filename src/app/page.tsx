@@ -167,7 +167,7 @@ const ProjectRow = ({
         >
           {pad(index)}
         </span>
-        <h3 className="col-span-10 md:col-span-8 text-[32px] md:text-[5vw] tracking-ultra-tight font-medium flex items-center gap-4 lg:gap-8">
+        <h3 className="font-display col-span-10 md:col-span-8 text-[32px] md:text-[5vw] tracking-ultra-tight font-medium flex items-center gap-4 lg:gap-8">
           <Rise>{project.title}</Rise>
           <svg
             className={`shrink-0 w-8 h-8 md:w-12 md:h-12 transition-all duration-300 ${isOpen ? "rotate-180 opacity-100" : "opacity-20 group-hover:opacity-100 group-hover:translate-y-1"}`}
@@ -585,7 +585,7 @@ export default function Home() {
             <p
               data-hero-title
               data-intro
-              className="text-[10vw] md:text-[5.2vw] leading-[1.1] tracking-ultra-tight font-medium"
+              className="font-display text-[10vw] md:text-[5.2vw] leading-[1.1] tracking-ultra-tight font-medium"
             >
               {/* Each disc is locked to its neighbouring word so it never starts a line alone. */}
               I build clean{" "}
@@ -687,7 +687,7 @@ export default function Home() {
           className="min-h-[50vh] flex flex-col justify-center"
         >
           <a href={`mailto:${EMAIL}`} data-contact className="block w-fit group focus-ring">
-            <span className="text-[10vw] md:text-[5vw] leading-[1] tracking-ultra-tight font-medium flex items-center gap-4 md:gap-8">
+            <span className="font-display text-[10vw] md:text-[5vw] leading-[1] tracking-ultra-tight font-medium flex items-center gap-4 md:gap-8">
               <Rise>Send an Email</Rise>
               <svg
                 className="w-10 h-10 md:w-16 md:h-16 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"

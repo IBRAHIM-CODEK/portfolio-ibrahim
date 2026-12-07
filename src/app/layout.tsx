@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
-import { Inter, Bitcount_Prop_Single } from "next/font/google";
+import { Bitcount_Prop_Single, Bitcount_Prop_Double } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+// Bitcount is the site-wide typeface. At body sizes its pixel dots merge into
+// solid stepped strokes; at display sizes the dot-matrix structure shows.
+const bitcount = Bitcount_Prop_Single({
+  variable: "--font-bitcount",
   subsets: ["latin"],
   display: "swap",
 });
 
-// The "machine voice": labels, numbers, the rotating word and the name wordmark.
-const bitcount = Bitcount_Prop_Single({
-  variable: "--font-bitcount",
+// The finer-grid cut for large display lines: the single-grid lowercase "m"
+// splits into "rn" at big sizes, the double grid draws it properly.
+const bitcountDisplay = Bitcount_Prop_Double({
+  variable: "--font-bitcount-display",
   subsets: ["latin"],
   display: "swap",
 });
@@ -26,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${bitcount.variable} scroll-smooth`}>
+    <html lang="en" className={`${bitcount.variable} ${bitcountDisplay.variable} scroll-smooth`}>
       <head>
         <noscript>
           <style>{`[data-intro]{visibility:visible !important}`}</style>

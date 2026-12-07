@@ -6,18 +6,24 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-bitcount), ui-monospace, monospace;
+  /* Pixel letterforms collide under Inter-style tight tracking. */
+  --tracking-tight: 0em;
 }
 
 /*
- * Two voices: Inter is the human voice (statements, titles, prose) and
- * Bitcount is the machine voice (small readouts, numbers, the name).
- * Pixel letterforms need a little air at small sizes, so these override
- * the tight/wide tracking utilities they sit next to.
+ * Bitcount is the global font. These variants tune spacing: small uppercase
+ * readouts get a little air, and the name wordmark sits slightly tight.
  */
 .font-pixel {
   font-family: var(--font-bitcount), ui-monospace, monospace;
   letter-spacing: 0.06em;
+}
+/* Large display lines (statement, project titles, contact) use the double grid. */
+.font-display {
+  font-family: var(--font-bitcount-display), var(--font-bitcount), ui-monospace, monospace;
+  /* Regular weight keeps the finer dot grid open; medium closes it up. */
+  font-weight: 400;
 }
 .font-pixel-display {
   font-family: var(--font-bitcount), ui-monospace, monospace;
@@ -45,7 +51,7 @@ body {
 
 /* Massive typography tracking helper */
 .tracking-ultra-tight {
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
 }
 
 .tracking-ultra-wide {

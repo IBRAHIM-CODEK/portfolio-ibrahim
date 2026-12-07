@@ -26,3 +26,10 @@ Backend and database skills are foundational only and shouldn't invite questioni
 - Inter stays the human voice: statement, rotating word, project titles, prose.
 - Bitcount Prop Single is the machine voice: logo, nav, section labels, project numbers and categories, hero strip, stack labels, social links, footer, and the name wordmark (uppercase, since the lowercase pixel "m" reads as "rn").
 - Bitcount as the global font was considered and rejected: pixel letterforms hurt long-form readability and would change the site's calm tone.
+
+## Revision: Bitcount as the global typeface (2026-12-08)
+Decided by the site owner, replacing the Inter + Bitcount pairing above. Inter is removed.
+- The reference look (solid stepped pixel strokes) is Bitcount Prop Single at body sizes, where its dots merge. It is the default font everywhere.
+- At display sizes the single-grid lowercase "m" splits into "rn" ("Forrn Factor", "Ernail"), and no axis fixes it. Bitcount Prop Double, the finer-grid cut, draws it correctly, so the hero statement, project titles and "Send an Email" use it (`.font-display`, regular weight).
+- The name wordmark stays Prop Single in uppercase.
+- Tight tracking was loosened (`--tracking-tight: 0`, ultra-tight to -0.01em) because pixel letterforms collide under Inter-tuned spacing.
