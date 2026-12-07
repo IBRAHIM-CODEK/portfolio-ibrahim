@@ -1,0 +1,23 @@
+# Hero redesign: design
+
+## Intent
+Make the hero memorable while keeping the site's tone: monochrome, typographic, editorial, calm motion.
+
+## Approaches considered
+1. **Poster hero (chosen):** short statement up top, spec strip, and the name set edge to edge as a wordmark at the bottom. Pure type, no new visual language.
+2. Live/interactive hero (cursor-reactive type, canvas). Fights the quiet tone.
+3. Two-column hero with an about paragraph and portrait. Needs a photo and copy that don't exist.
+
+## Design
+- **Statement:** "Full-stack engineer building clean interfaces [layout disc] and reliable backends [database disc] that feel fast." Set at about 3.8vw, so it supports the name rather than competing with it. Icon discs are now sized in em, so they scale with the text.
+- **Rotating word:** the last word cycles fast, intuitive, effortless. Each word rises out of a mask on a 2.2s hold. All words share one grid cell, so the line never reflows. Screen readers hear only "fast."
+- **Spec strip:** unchanged role, stack and scroll cue.
+- **Name wordmark:** "Ibrahim Muhammad" is now the page h1. It's measured and scaled to run exactly edge to edge, refitted on resize and after fonts load. It's one line on desktop and two lines on mobile. During the intro the letters rise one by one. On scroll it sinks slightly slower than the page.
+- **Reduced motion:** everything is static; the first word shows.
+
+## Revision: frontend-first positioning
+Backend and database skills are foundational only and shouldn't invite questioning, so they stay listed but muted.
+- Statement is now "I build clean interfaces [layout disc] that feel [lightning disc] fast." with a desktop-only break after the first disc.
+- Spec strip reads "Frontend Development" and "React, Next.js, Tailwind CSS, JavaScript".
+- Stack section: Frontend, Languages, and Tools stay large. Backend and Database & ORM (SQL moved here) sit under a small "Also familiar with" caption in small, 50%-opacity type.
+- Project categories name the interface (Dashboard UI, Admin UI, Editorial UI); UI bullets come first and backend detail stays inside the panels.

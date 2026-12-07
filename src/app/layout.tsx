@@ -20,6 +20,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} scroll-smooth`}>
+      <head>
+        <noscript>
+          <style>{`[data-intro]{visibility:visible !important}`}</style>
+        </noscript>
+      </head>
       <body className="min-h-full flex flex-col font-sans bg-[#F4F4F2] text-[#1C1C1A]">
         {children}
       </body>

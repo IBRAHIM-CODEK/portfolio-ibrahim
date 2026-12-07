@@ -45,3 +45,8 @@ body {
   outline: 2px solid var(--fg-color);
   outline-offset: 4px;
 }
+
+/* Hidden until GSAP runs the intro (also revealed under reduced motion). */
+[data-intro] {
+  visibility: hidden;
+}
