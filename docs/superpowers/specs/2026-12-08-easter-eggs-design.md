@@ -22,3 +22,6 @@ Small hidden details that only someone looking for them notices, so the reaction
 
 ## Left to the builder
 Exact easing and lift distance, the console styling, and the overlay tint (ink at low opacity).
+
+## Revision: console greeting removed (2026-12-08)
+The owner removed egg 4. The grid overlay stays, but nothing points to it any more, so it is fully hidden.
