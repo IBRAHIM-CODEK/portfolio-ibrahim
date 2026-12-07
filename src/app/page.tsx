@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { Header, EditorialSection, Rise, Rule } from "@/components/Shared";
+import { EasterEggs } from "@/components/EasterEggs";
 import {
   gsap,
   ScrollTrigger,
@@ -575,6 +576,7 @@ export default function Home() {
   return (
     <div ref={scope} className="contents">
       <Header />
+      <EasterEggs />
       <main className="flex min-h-screen flex-col w-full">
         {/* HERO: a short statement, the spec strip, then the name set edge to edge */}
         <section
