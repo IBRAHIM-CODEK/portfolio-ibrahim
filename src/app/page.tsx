@@ -313,11 +313,13 @@ const HeroIcon = ({
 
 /** The last word of the hero statement, which cycles through a few qualities. */
 const HERO_WORDS = ["fast.", "intuitive.", "effortless."];
+/** Easter egg: never shown by the cycle, only on every third click of the word. */
+const SECRET_WORD = "handmade.";
 
-const Rotator = () => (
+const Rotator = ({ onClick }: { onClick?: () => void }) => (
   // inline-grid stacks every word in one cell, so the box is as wide as the
   // longest word and nothing reflows while the words swap.
-  <span data-rotator className="inline-grid overflow-hidden align-bottom mask-bleed">
+  <span data-rotator onClick={onClick} className="inline-grid overflow-hidden align-bottom mask-bleed">
     {HERO_WORDS.map((word, i) => (
       <span
         key={word}
@@ -328,6 +330,9 @@ const Rotator = () => (
         {word}
       </span>
     ))}
+    <span data-word data-secret aria-hidden="true" className="[grid-area:1/1] whitespace-nowrap invisible font-serif-italic">
+      {SECRET_WORD}
+    </span>
   </span>
 );
 
@@ -337,6 +342,8 @@ const Rotator = () => (
 
 export default function Home() {
   const scope = useRef<HTMLDivElement>(null);
+  // Set by the full-motion animation branch; a no-op under reduced motion.
+  const rotateOnClick = useRef<() => void>(() => {});
 
   useGSAP(
     () => {
@@ -449,25 +456,46 @@ export default function Home() {
           settleIn(metaTl, Array.from(heroMeta.querySelectorAll("[data-meta-item]")), 16, 0.4);
         }
 
-        /* The last word of the statement cycles, each word rising out of the mask. */
+        /*
+         * The last word of the statement cycles, each word rising out of the mask.
+         * Clicking the word skips ahead; every third click shows the secret word.
+         */
         const words = gsap.utils.toArray<HTMLElement>("[data-word]");
+        const secret = words.length - 1; // the secret word is rendered last
+        let current = 0;
+        let clicks = 0;
+        let timer: gsap.core.Tween | undefined;
+        const show = (i: number) => {
+          if (i === current) return;
+          const ease = "expo.inOut";
+          words.forEach((w, j) => {
+            if (j !== i && j !== current) gsap.set(w, { yPercent: 110, overwrite: true });
+          });
+          gsap.to(words[current], { yPercent: -110, duration: 0.9, ease, overwrite: true });
+          gsap.fromTo(words[i], { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease, overwrite: true });
+          current = i;
+        };
+        const nextRegular = () => (current === secret ? 0 : (current + 1) % secret);
+        const schedule = (hold: number) => {
+          timer?.kill();
+          timer = gsap.delayedCall(hold, () => {
+            show(nextRegular());
+            schedule(3.1);
+          });
+        };
         if (words.length > 1) {
           gsap.set(words.slice(1), { yPercent: 110, autoAlpha: 1 });
-          const cycle = gsap.timeline({ repeat: -1, delay: 3 });
-          words.forEach((word, i) => {
-            const next = words[(i + 1) % words.length];
-            cycle
-              .to(word, { yPercent: -110, duration: 0.9, ease: "expo.inOut" }, i === 0 ? 0 : "+=2.2")
-              // immediateRender off: otherwise the final step (bringing the first
-              // word back) would push it below the mask before the cycle starts.
-              .fromTo(
-                next,
-                { yPercent: 110 },
-                { yPercent: 0, duration: 0.9, ease: "expo.inOut", immediateRender: false },
-                "<"
-              );
-          });
-          cycle.to({}, { duration: 2.2 }); // hold the first word before looping
+          schedule(3);
+          rotateOnClick.current = () => {
+            clicks++;
+            if (clicks % 3 === 0) {
+              show(secret);
+              schedule(4);
+            } else {
+              show(nextRegular());
+              schedule(3.1);
+            }
+          };
         }
 
         /* The hero gently recedes as you scroll away; the name sinks a little slower. */
@@ -556,6 +584,11 @@ export default function Home() {
           })
           .from("[data-footer] [data-line]", { scaleX: 0, duration: 1.4, ease: "expo.inOut" });
         settleIn(footerTl, "[data-footer-item]", 12, 0.3);
+
+        return () => {
+          timer?.kill();
+          rotateOnClick.current = () => {};
+        };
       });
 
       return () => window.removeEventListener("resize", fitName);
@@ -608,7 +641,7 @@ export default function Home() {
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                 </HeroIcon>
               </span>{" "}
-              <Rotator />
+              <Rotator onClick={() => rotateOnClick.current()} />
             </p>
           </div>
 
