@@ -407,6 +407,34 @@ export default function Home() {
         gsap.set(header, { visibility: "visible" });
         gsap.from(header, { yPercent: -100, duration: 1.2, delay: 0.1 });
 
+        /*
+         * Easter egg: once the intro has landed, the letters of the name lift a
+         * little under a fine pointer, like a ripple following the cursor.
+         */
+        let stopRipple = () => {};
+        const enableRipple = (chars: Element[]) => {
+          if (!name || !window.matchMedia("(pointer: fine)").matches) return;
+          // The heading clips only for the intro; lifted letters need the room.
+          gsap.set(name, { overflow: "visible" });
+          const lifts = chars.map((c) =>
+            gsap.quickTo(c, "yPercent", { duration: 0.6, ease: "power3.out" })
+          );
+          const onMove = (e: PointerEvent) => {
+            chars.forEach((c, i) => {
+              const r = c.getBoundingClientRect();
+              const d = Math.abs(e.clientX - (r.left + r.width / 2));
+              lifts[i](-14 * Math.max(0, 1 - d / 160) ** 2);
+            });
+          };
+          const onLeave = () => lifts.forEach((lift) => lift(0));
+          name.addEventListener("pointermove", onMove);
+          name.addEventListener("pointerleave", onLeave);
+          stopRipple = () => {
+            name.removeEventListener("pointermove", onMove);
+            name.removeEventListener("pointerleave", onLeave);
+          };
+        };
+
         /* The name wordmark: letters rise one after another out of the line mask. */
         if (name) {
           // Chars only, no mask: the heading itself clips, so the letters rise
@@ -420,6 +448,7 @@ export default function Home() {
                 duration: 1.4,
                 stagger: 0.035,
                 delay: 0.45,
+                onComplete: () => enableRipple(self.chars),
               });
             },
           });
@@ -586,6 +615,7 @@ export default function Home() {
         settleIn(footerTl, "[data-footer-item]", 12, 0.3);
 
         return () => {
+          stopRipple();
           timer?.kill();
           rotateOnClick.current = () => {};
         };
