@@ -16,7 +16,7 @@
   --color-ink: #1c1c1a;
   --color-paper: #f4f4f2;
   /* The single hairline used for every rule and border. */
-  --color-line: rgb(28 28 26 / 0.15);
+  --color-line: color-mix(in srgb, var(--color-ink) 15%, transparent);
 
   --container-page: 90rem;
 
@@ -78,7 +78,7 @@
  * easy to read; Instrument Serif Italic is reserved for a few emotive phrases.
  * Set slightly larger so its small x-height matches Inter optically.
  */
-.font-serif-italic {
+@utility font-serif-italic {
   font-family: var(--font-serif), Georgia, serif;
   font-style: italic;
   font-weight: 400;
@@ -87,7 +87,7 @@
 }
 
 /* A word-sized disc that sits inline with display text. */
-.inline-glyph {
+@utility inline-glyph {
   width: 0.9em;
   height: 0.9em;
   margin-inline: 0.2em;
@@ -98,8 +98,6 @@
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);
-  margin: 0;
-  padding: 0;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -110,17 +108,13 @@ body {
   color: var(--color-paper);
 }
 
-* {
-  box-sizing: border-box;
-}
-
-/* Focus styles */
-.focus-ring {
+/* Focus styles: a 2px ink ring, for keyboard focus only. */
+@utility focus-ring {
   outline: none;
-}
-.focus-ring:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 4px;
+  &:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+  }
 }
 
 /* Hidden until GSAP runs the intro (also revealed under reduced motion). */

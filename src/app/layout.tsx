@@ -35,7 +35,7 @@ export default function RootLayout({
           <style>{`[data-intro]{visibility:visible !important}`}</style>
         </noscript>
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-[#F4F4F2] text-[#1C1C1A]">
+      <body className="font-sans">
         {children}
       </body>
     </html>

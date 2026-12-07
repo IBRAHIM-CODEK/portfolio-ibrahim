@@ -14,15 +14,26 @@ const isTyping = (target: EventTarget | null) =>
 
 /**
  * Page-wide easter eggs: a tab title that notices you leave, and a hidden
- * layout grid (press G or the Konami code).
+ * layout grid (press G or the Konami code). The hero's eggs (the name ripple
+ * and the secret word) live with the hero animation in app/page.tsx.
  */
 export const EasterEggs = () => {
-  const [grid, setGrid] = useState(false);
+  const [showGrid, setShowGrid] = useState(false);
 
   useEffect(() => {
     let savedTitle = document.title;
+    // Leaving or closing the page also fires "hidden"; pagehide comes first, so
+    // the real title is what gets saved to history and Recently Closed.
+    let leaving = false;
+    const onPageHide = () => {
+      leaving = true;
+    };
+    const onPageShow = () => {
+      leaving = false;
+    };
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
+        if (leaving) return;
         savedTitle = document.title;
         document.title = AWAY_TITLE;
       } else {
@@ -36,23 +47,27 @@ export const EasterEggs = () => {
       keys = [...keys, e.key].slice(-KONAMI.length);
       if (keys.join() === KONAMI.join()) {
         keys = [];
-        setGrid((on) => !on);
+        setShowGrid((on) => !on);
       } else if (e.key === "g" || e.key === "G") {
-        setGrid((on) => !on);
+        setShowGrid((on) => !on);
       } else if (e.key === "Escape") {
-        setGrid(false);
+        setShowGrid(false);
       }
     };
 
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("keydown", onKey);
     };
   }, []);
 
-  if (!grid) return null;
+  if (!showGrid) return null;
 
   return (
     <div
@@ -61,7 +76,7 @@ export const EasterEggs = () => {
       className="fixed inset-0 z-50 pointer-events-none"
       style={{
         backgroundImage:
-          "repeating-linear-gradient(to bottom, transparent 0 7px, rgb(28 28 26 / 0.06) 7px 8px)",
+          "repeating-linear-gradient(to bottom, transparent 0 7px, color-mix(in srgb, var(--color-ink) 6%, transparent) 7px 8px)",
       }}
     >
       <div className="page-shell h-full grid grid-cols-12 gap-x-6">

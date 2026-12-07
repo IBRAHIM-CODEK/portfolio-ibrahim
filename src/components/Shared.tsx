@@ -3,14 +3,8 @@
 import React from "react";
 
 /** A line of text that rises out of an invisible mask when animated. */
-export const Rise = ({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) => (
-  <span className={`block overflow-hidden mask-bleed ${className}`}>
+export const Rise = ({ children }: { children: React.ReactNode }) => (
+  <span className="block overflow-hidden mask-bleed">
     <span data-rise className="block will-change-transform">
       {children}
     </span>
@@ -18,11 +12,15 @@ export const Rise = ({
 );
 
 /** A hairline rule that can draw itself from left to right. */
-export const Rule = ({ className = "" }: { className?: string }) => (
+export const Rule = ({
+  className = "",
+  ...rest
+}: { className?: string } & React.HTMLAttributes<HTMLSpanElement>) => (
   <span
     data-line
     aria-hidden="true"
     className={`block h-px w-full bg-line origin-left ${className}`}
+    {...rest}
   />
 );
 
@@ -39,8 +37,11 @@ export const Header = () => {
       data-intro
       className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-paper/80 border-b border-line"
     >
-      <div className="page-shell py-6 flex justify-between items-center">
-        <a href="#" className="text-lead font-semibold tracking-tight focus-ring">IM©</a>
+      {/* 24px padding + a 24px line = a 72px bar, plus the hairline. */}
+      <div className="page-shell py-6 flex justify-between items-baseline">
+        <a href="#" className="text-lead leading-6 font-semibold tracking-tight focus-ring">
+          IM©
+        </a>
         <nav className="hidden md:flex gap-8">
           {NAV.map((item) => (
             <a
@@ -57,27 +58,25 @@ export const Header = () => {
   );
 };
 
+/**
+ * A page section: a small sticky label beside the content on large screens,
+ * stacked above it below that (a 3/9 split squeezes tablet widths).
+ */
 export const EditorialSection = ({
   id,
   index,
   title,
   children,
-  className = "",
 }: {
   id: string;
   index: string;
   title: string;
   children: React.ReactNode;
-  className?: string;
 }) => {
   return (
-    <section
-      id={id}
-      data-section
-      className={`page-shell py-24 md:py-32 lg:py-40 ${className}`}
-    >
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-12 relative">
-        <div className="md:col-span-3">
+    <section id={id} className="page-shell py-24 md:py-32 lg:py-40">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-12 relative">
+        <div className="lg:col-span-3">
           <h2
             data-section-label
             className="sticky top-32 text-label font-medium opacity-60"
@@ -88,7 +87,7 @@ export const EditorialSection = ({
             </Rise>
           </h2>
         </div>
-        <div className="md:col-span-9 flex flex-col gap-16">
+        <div className="lg:col-span-9 flex flex-col gap-16">
           {children}
         </div>
       </div>

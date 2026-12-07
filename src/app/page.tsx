@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useSyncExternalStore } from "react";
 import { Header, EditorialSection, Rise, Rule } from "@/components/Shared";
 import { EasterEggs } from "@/components/EasterEggs";
 import {
@@ -103,14 +103,20 @@ const ProjectRow = ({
   project: (typeof PROJECTS)[number];
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const panelId = `project-panel-${index}`;
+  const techList = [
+    ...project.tech.map((name) => ({ name, quiet: false })),
+    ...project.quietTech.map((name) => ({ name, quiet: true })),
+  ];
 
   useGSAP(
     () => {
-      const el = panel.current;
+      const el = panelRef.current;
       if (!el) return;
       const reduce = window.matchMedia(REDUCED_MOTION).matches;
+      // Durations, distances and delays all collapse to 0 under reduced motion.
+      const motion = (v: number) => (reduce ? 0 : v);
       const items = el.querySelectorAll("[data-panel-item]");
       // Content below moved, so scroll-trigger positions must be recalculated.
       const refresh = () => ScrollTrigger.refresh();
@@ -118,57 +124,58 @@ const ProjectRow = ({
       if (isOpen) {
         gsap.to(el, {
           height: "auto",
-          duration: reduce ? 0 : 0.9,
+          duration: motion(0.9),
           ease: "expo.inOut",
           overwrite: true,
           onComplete: refresh,
         });
         gsap.fromTo(
           items,
-          { y: reduce ? 0 : 28, autoAlpha: 0 },
+          { y: motion(28), autoAlpha: 0 },
           {
             y: 0,
             autoAlpha: 1,
-            duration: reduce ? 0 : 1,
-            delay: reduce ? 0 : 0.25,
-            stagger: reduce ? 0 : 0.08,
+            duration: motion(1),
+            delay: motion(0.25),
+            stagger: motion(0.08),
             overwrite: true,
           }
         );
       } else {
         gsap.to(el, {
           height: 0,
-          duration: reduce ? 0 : 0.7,
+          duration: motion(0.7),
           ease: "expo.inOut",
           overwrite: true,
           onComplete: refresh,
         });
         gsap.to(items, {
           autoAlpha: 0,
-          duration: reduce ? 0 : 0.3,
+          duration: motion(0.3),
           ease: "power2.out",
           overwrite: true,
         });
       }
     },
-    { dependencies: [isOpen], scope: panel }
+    { dependencies: [isOpen], scope: panelRef }
   );
 
+  // 12 columns below lg; at lg the row spans the section's 9 page columns.
   return (
     <div data-project className="group">
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className="w-full text-left py-8 md:py-12 lg:py-16 focus-ring outline-none grid grid-cols-12 gap-x-6 gap-y-2 items-baseline"
+        className="w-full text-left py-8 md:py-12 lg:py-16 focus-ring grid grid-cols-12 lg:grid-cols-9 gap-x-6 gap-y-2 items-baseline"
       >
         <span
-          data-category
+          data-row-meta
           className="col-span-2 md:col-span-1 text-label tabular-nums font-medium opacity-60"
         >
           {pad(index)}
         </span>
-        <h3 className="col-span-10 md:col-span-8 text-heading font-medium flex items-center gap-4 md:gap-8">
+        <h3 className="col-span-10 md:col-span-8 lg:col-span-5 text-heading font-medium flex items-center gap-4 md:gap-8">
           <Rise>{project.title}</Rise>
           <svg
             className={`shrink-0 size-8 md:size-12 transition-all duration-300 ${isOpen ? "rotate-180 opacity-100" : "opacity-20 group-hover:opacity-100 group-hover:translate-y-1"}`}
@@ -184,25 +191,25 @@ const ProjectRow = ({
           </svg>
         </h3>
         <span
-          data-category
-          className="col-span-10 col-start-3 md:col-start-auto md:col-span-3 md:text-right text-label font-medium opacity-60"
+          data-row-meta
+          className="col-span-10 col-start-3 md:col-start-auto md:col-span-3 md:text-right whitespace-nowrap text-label font-medium opacity-60"
         >
           {project.category}
         </span>
       </button>
 
       <div
-        ref={panel}
+        ref={panelRef}
         id={panelId}
         inert={!isOpen}
         className="overflow-hidden"
         style={{ height: 0 }}
       >
-        <div className="grid grid-cols-12 gap-x-6 gap-y-8 pb-12 lg:pb-16">
-          <div data-panel-item className="col-span-12 md:col-start-2 md:col-span-7">
+        <div className="grid grid-cols-12 lg:grid-cols-9 gap-x-6 gap-y-8 pb-12 lg:pb-16">
+          <div data-panel-item className="col-span-12 md:col-start-2 md:col-span-7 lg:col-start-2 lg:col-span-5">
             <div className="flex flex-col gap-4 max-w-2xl mb-8">
-              <span className="text-lead font-medium">{project.summary}</span>
-              <ul className="list-disc pl-4 flex flex-col gap-2 text-body">
+              <span className="text-lead font-medium text-pretty">{project.summary}</span>
+              <ul className="list-disc pl-4 flex flex-col gap-2 text-body text-pretty">
                 {project.points.map((point) => (
                   <li key={point}>{point}</li>
                 ))}
@@ -230,16 +237,23 @@ const ProjectRow = ({
               </svg>
             </a>
           </div>
-          <div data-panel-item className="col-span-12 md:col-span-4 md:text-right">
+          <div data-panel-item className="col-span-12 md:col-span-4 lg:col-span-3 md:text-right">
             <span className="block text-label font-medium opacity-60 mb-2">
               Tech stack
             </span>
-            <span className="text-body font-medium">
-              {project.tech.join(", ")}
-              <span className="font-normal opacity-40">
-                {", "}
-                {project.quietTech.join(", ")}
-              </span>
+            {/* One unbreakable span per name, so lines only break between names. */}
+            <span className="text-body">
+              {techList.map(({ name, quiet }, i) => (
+                <React.Fragment key={name}>
+                  <span
+                    data-tech
+                    className={`whitespace-nowrap ${quiet ? "font-normal opacity-40" : "font-medium"}`}
+                  >
+                    {name}
+                    {i < techList.length - 1 && ","}
+                  </span>{" "}
+                </React.Fragment>
+              ))}
             </span>
           </div>
         </div>
@@ -260,23 +274,24 @@ const StackRow = ({
 }) => (
   <div data-stack-row>
     <Rule />
-    <div className={`grid grid-cols-12 gap-x-6 gap-y-2 items-baseline ${muted ? "py-4" : "py-6 md:py-8"}`}>
+    <div
+      className={`grid grid-cols-12 lg:grid-cols-9 gap-x-6 gap-y-2 items-baseline ${muted ? "py-4" : "py-6 md:py-8"}`}
+    >
       <span
-        className={`col-span-12 md:col-span-4 text-label font-medium ${muted ? "opacity-40" : "opacity-60"}`}
+        className={`col-span-12 md:col-span-4 lg:col-span-3 text-label font-medium ${muted ? "opacity-40" : "opacity-60"}`}
       >
         <Rise>{label}</Rise>
       </span>
       <ul
-        className={`col-span-12 md:col-span-8 flex flex-wrap gap-x-2 gap-y-1 ${
-          muted
-            ? "text-body font-normal opacity-40"
-            : "text-subhead font-medium"
+        className={`col-span-12 md:col-span-8 lg:col-span-6 flex flex-wrap gap-y-1 ${
+          muted ? "gap-x-1 text-body font-normal opacity-40" : "gap-x-2 text-subhead font-medium"
         }`}
       >
         {items.map((item, i) => (
           <li key={item} data-stack-item>
             {item}
-            {i < items.length - 1 && <span className="opacity-40">,</span>}
+            {/* Muted rows are already at 40%; a lighter comma would vanish. */}
+            {i < items.length - 1 && <span className={muted ? "" : "opacity-40"}>,</span>}
           </li>
         ))}
       </ul>
@@ -284,16 +299,9 @@ const StackRow = ({
   </div>
 );
 
-const HeroIcon = ({
-  children,
-  onMouseEnter,
-}: {
-  children: React.ReactNode;
-  onMouseEnter: (e: React.MouseEvent<HTMLSpanElement>) => void;
-}) => (
+const HeroIcon = ({ children }: { children: React.ReactNode }) => (
   <span
     data-hero-icon
-    onMouseEnter={onMouseEnter}
     className="inline-glyph inline-flex items-center justify-center bg-ink text-paper rounded-full"
   >
     <svg
@@ -329,7 +337,7 @@ const Rotator = () => (
         key={word}
         data-word
         aria-hidden={i > 0 ? true : undefined}
-        className={`[grid-area:1/1] whitespace-nowrap ${i > 0 ? "invisible" : ""}`}
+        className={`col-start-1 row-start-1 whitespace-nowrap ${i > 0 ? "invisible" : ""}`}
       >
         {word}
       </span>
@@ -346,68 +354,202 @@ const Rotator = () => (
   </span>
 );
 
+/**
+ * The current year, rendered on the client only: the page is prerendered at
+ * build time, so a server-rendered year would mismatch after New Year.
+ */
+const noSubscribe = () => () => {};
+const CurrentYear = () =>
+  useSyncExternalStore(
+    noSubscribe,
+    () => new Date().getFullYear(),
+    () => null
+  );
+
+/* ------------------------------------------------------------------ */
+/* Motion helpers                                                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Fit an element's text to exactly its own width: measured at a reference
+ * size, then scaled. Re-fits on resize. Returns the cleanup.
+ */
+const fitToWidth = (el: HTMLElement, inner: HTMLElement) => {
+  const fit = () => {
+    el.style.fontSize = "100px";
+    const width = inner.offsetWidth;
+    if (width) el.style.fontSize = `${((100 * el.clientWidth) / width).toFixed(2)}px`;
+  };
+  fit();
+  document.fonts?.ready.then(fit);
+  window.addEventListener("resize", fit);
+  return () => window.removeEventListener("resize", fit);
+};
+
+/**
+ * Fade-and-rise for items that also have a CSS hover transition or a resting
+ * opacity. Each item fades to its own resting opacity (some sit at 60%), and
+ * the inline styles are cleared afterwards so the CSS hover keeps working.
+ */
+const settleIn = (
+  tl: gsap.core.Timeline,
+  targets: string | Element[],
+  y: number,
+  position: number
+) => {
+  const els = typeof targets === "string" ? gsap.utils.toArray<Element>(targets) : targets;
+  const restOpacity = els.map((el) => parseFloat(getComputedStyle(el).opacity));
+  return tl.fromTo(
+    els,
+    { y, autoAlpha: 0 },
+    {
+      y: 0,
+      autoAlpha: (i: number) => restOpacity[i],
+      duration: 1,
+      stagger: 0.1,
+      clearProps: "all",
+    },
+    position
+  );
+};
+
+/** A calm quarter-turn when hovering one of the hero icon discs. */
+const spinIcon = (icon: Element) => {
+  if (window.matchMedia(REDUCED_MOTION).matches) return;
+  gsap.to(icon.firstElementChild, { rotate: "+=90", duration: 0.9, overwrite: "auto" });
+};
+
+/**
+ * Easter egg: the letters of the name lift a little under a mouse pointer,
+ * like a ripple following the cursor. Fine pointers only. Returns the cleanup.
+ */
+const enableNameRipple = (nameEl: HTMLElement, chars: Element[]) => {
+  if (!window.matchMedia("(pointer: fine)").matches) return () => {};
+  // The heading clips only for the intro; lifted letters need the room.
+  gsap.set(nameEl, { overflow: "visible" });
+  const lifts = chars.map((c) => gsap.quickTo(c, "yPercent", { duration: 0.6, ease: "power3.out" }));
+  const onMove = (e: PointerEvent) => {
+    chars.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      const d = Math.abs(e.clientX - (r.left + r.width / 2));
+      lifts[i](-14 * Math.max(0, 1 - d / 160) ** 2);
+    });
+  };
+  const onLeave = () => lifts.forEach((lift) => lift(0));
+  nameEl.addEventListener("pointermove", onMove);
+  nameEl.addEventListener("pointerleave", onLeave);
+  return () => {
+    nameEl.removeEventListener("pointermove", onMove);
+    nameEl.removeEventListener("pointerleave", onLeave);
+  };
+};
+
+/**
+ * The hero's last word. Under full motion it cycles on its own, each word
+ * rising out of the mask; under reduced motion it stays put. Every third
+ * click shows the secret word (an instant swap under reduced motion).
+ * The title's text splitter rebuilds the word nodes on every re-split, so
+ * call sync() from its onSplit.
+ */
+const createWordRotator = (ctx: gsap.Context, animate: boolean) => {
+  let words: HTMLElement[] = [];
+  let current = 0;
+  let clicks = 0;
+  let rotateTimer: gsap.core.Tween | undefined;
+  const secretIndex = () => words.length - 1; // the secret word is rendered last
+
+  const sync = () => {
+    words = gsap.utils.toArray<HTMLElement>("[data-word]");
+    if (words.length < 2) return;
+    // Rebuilt nodes inherit the old inline transforms as text; start clean.
+    gsap.set(words, { clearProps: "transform" });
+    gsap.set(words, { yPercent: 110, autoAlpha: 1 });
+    gsap.set(words[current], { yPercent: 0 });
+  };
+
+  const showWord = (i: number) => {
+    if (i === current || words.length < 2) return;
+    if (!animate) {
+      gsap.set(words, { yPercent: 110, overwrite: true });
+      gsap.set(words[i], { yPercent: 0 });
+    } else {
+      const ease = "expo.inOut";
+      words.forEach((w, j) => {
+        if (j !== i && j !== current) gsap.set(w, { yPercent: 110, overwrite: true });
+      });
+      gsap.to(words[current], { yPercent: -110, duration: 0.9, ease, overwrite: true });
+      gsap.fromTo(words[i], { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease, overwrite: true });
+    }
+    current = i;
+  };
+
+  const nextRegular = () => (current === secretIndex() ? 0 : (current + 1) % secretIndex());
+
+  // Created outside the context: a self-rescheduling chain would otherwise
+  // add a few records every cycle for as long as the page stays open.
+  const schedule = (hold: number) => {
+    rotateTimer?.kill();
+    if (!animate) return;
+    ctx.ignore(() => {
+      rotateTimer = gsap.delayedCall(hold, () => {
+        showWord(nextRegular());
+        schedule(3.1);
+      });
+    });
+  };
+
+  sync();
+  schedule(3);
+
+  return {
+    sync,
+    click: () => {
+      clicks++;
+      if (clicks % 3 === 0) {
+        showWord(secretIndex());
+        schedule(4);
+      } else {
+        showWord(nextRegular());
+        schedule(3.1);
+      }
+    },
+    kill: () => {
+      rotateTimer?.kill();
+      gsap.killTweensOf(words);
+    },
+  };
+};
+
 /* ------------------------------------------------------------------ */
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
 export default function Home() {
   const scope = useRef<HTMLDivElement>(null);
-  // Set by the full-motion animation branch; a no-op under reduced motion.
+  // Set by whichever motion branch is active.
   const rotateOnClick = useRef<() => void>(() => {});
 
   useGSAP(
     () => {
-      /*
-       * Fit the name wordmark so it runs exactly edge to edge. Measured at a
-       * reference size, then scaled to the container's width. Runs for every
-       * motion preference, since it's layout rather than animation.
-       */
-      const name = document.querySelector<HTMLElement>("[data-hero-name]");
-      const fitName = () => {
-        const inner = name?.querySelector<HTMLElement>("[data-name-inner]");
-        if (!name || !inner) return;
-        name.style.fontSize = "100px";
-        const width = inner.offsetWidth;
-        if (width) name.style.fontSize = `${((100 * name.clientWidth) / width).toFixed(2)}px`;
-      };
-      fitName();
-      document.fonts?.ready.then(fitName);
-      window.addEventListener("resize", fitName);
+      const nameEl = document.querySelector<HTMLElement>("[data-hero-name]");
+      const nameInner = nameEl?.querySelector<HTMLElement>("[data-name-inner]");
+      // Layout, not animation, so it runs for every motion preference.
+      const stopFitting = nameEl && nameInner ? fitToWidth(nameEl, nameInner) : () => {};
 
       const mm = gsap.matchMedia();
 
       // Reduced motion: show what the intro would have revealed, and nothing moves.
-      mm.add(REDUCED_MOTION, () => {
+      mm.add(REDUCED_MOTION, (ctx) => {
         gsap.set("[data-intro]", { visibility: "visible" });
+        const rotator = createWordRotator(ctx, false);
+        rotateOnClick.current = rotator.click;
+        return () => {
+          rotator.kill();
+          rotateOnClick.current = () => {};
+        };
       });
 
       mm.add(FULL_MOTION, (ctx) => {
-        /*
-         * Fade-and-rise for links that also have a CSS hover transition.
-         * Each item fades to its own resting opacity (some sit at 60%), and the
-         * inline styles are cleared afterwards so the CSS hover keeps working.
-         */
-        const settleIn = (
-          tl: gsap.core.Timeline,
-          targets: string | Element[],
-          y: number,
-          position: number
-        ) => {
-          const els = typeof targets === "string" ? gsap.utils.toArray<Element>(targets) : targets;
-          const rest = els.map((el) => parseFloat(getComputedStyle(el).opacity));
-          return tl.fromTo(
-            els,
-            { y, autoAlpha: 0 },
-            {
-              y: 0,
-              autoAlpha: (i: number) => rest[i],
-              duration: 1,
-              stagger: 0.1,
-              clearProps: "all",
-            },
-            position
-          );
-        };
         const header = document.querySelector<HTMLElement>("[data-header]");
         const hero = document.querySelector<HTMLElement>("[data-hero]");
         const heroTitle = document.querySelector<HTMLElement>("[data-hero-title]");
@@ -418,107 +560,33 @@ export default function Home() {
         gsap.from(header, { yPercent: -100, duration: 1.2, delay: 0.1 });
 
         /*
-         * Easter egg: once the intro has landed, the letters of the name lift a
-         * little under a fine pointer, like a ripple following the cursor.
+         * The name wordmark: letters rise one after another from below the
+         * heading's clipped edge, then the ripple easter egg takes over.
          */
         let stopRipple = () => {};
-        const enableRipple = (chars: Element[]) => {
-          if (!name || !window.matchMedia("(pointer: fine)").matches) return;
-          // The heading clips only for the intro; lifted letters need the room.
-          gsap.set(name, { overflow: "visible" });
-          const lifts = chars.map((c) =>
-            gsap.quickTo(c, "yPercent", { duration: 0.6, ease: "power3.out" })
-          );
-          const onMove = (e: PointerEvent) => {
-            chars.forEach((c, i) => {
-              const r = c.getBoundingClientRect();
-              const d = Math.abs(e.clientX - (r.left + r.width / 2));
-              lifts[i](-14 * Math.max(0, 1 - d / 160) ** 2);
-            });
-          };
-          const onLeave = () => lifts.forEach((lift) => lift(0));
-          name.addEventListener("pointermove", onMove);
-          name.addEventListener("pointerleave", onLeave);
-          stopRipple = () => {
-            name.removeEventListener("pointermove", onMove);
-            name.removeEventListener("pointerleave", onLeave);
-          };
-        };
-
-        /* The name wordmark: letters rise one after another out of the line mask. */
-        if (name) {
-          // Chars only, no mask: the heading itself clips, so the letters rise
-          // from below its edge and the measured wrapper stays intact.
-          SplitText.create(name, {
+        if (nameEl) {
+          // Chars only, no mask: the heading itself clips, so the measured
+          // wrapper stays intact.
+          SplitText.create(nameEl, {
             type: "chars",
             onSplit(self) {
-              gsap.set(name, { visibility: "visible" });
+              gsap.set(nameEl, { visibility: "visible" });
               return gsap.from(self.chars, {
                 yPercent: 115,
                 duration: 1.4,
                 stagger: 0.035,
                 delay: 0.45,
-                onComplete: () => enableRipple(self.chars),
+                onComplete: () => {
+                  stopRipple = enableNameRipple(nameEl, self.chars);
+                },
               });
             },
           });
         }
 
-        /*
-         * The last word of the statement cycles, each word rising out of the mask.
-         * Clicking the word skips ahead; every third click shows the secret word.
-         * The title's text splitter rebuilds these nodes on re-split, so
-         * syncWords() runs from its onSplit and re-finds them.
-         */
-        let words: HTMLElement[] = [];
-        let current = 0;
-        let clicks = 0;
-        let timer: gsap.core.Tween | undefined;
-        const secretIndex = () => words.length - 1; // the secret word is rendered last
-        const syncWords = () => {
-          words = gsap.utils.toArray<HTMLElement>("[data-word]");
-          if (words.length < 2) return;
-          // Rebuilt nodes inherit the old inline transforms as text; start clean.
-          gsap.set(words, { clearProps: "transform" });
-          gsap.set(words, { yPercent: 110, autoAlpha: 1 });
-          gsap.set(words[current], { yPercent: 0 });
-        };
-        const show = (i: number) => {
-          if (i === current) return;
-          const ease = "expo.inOut";
-          words.forEach((w, j) => {
-            if (j !== i && j !== current) gsap.set(w, { yPercent: 110, overwrite: true });
-          });
-          gsap.to(words[current], { yPercent: -110, duration: 0.9, ease, overwrite: true });
-          gsap.fromTo(words[i], { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease, overwrite: true });
-          current = i;
-        };
-        const nextRegular = () => (current === secretIndex() ? 0 : (current + 1) % secretIndex());
-        // Created outside the context: a self-rescheduling chain would otherwise
-        // add a few records every cycle for as long as the page stays open.
-        const schedule = (hold: number) => {
-          timer?.kill();
-          ctx.ignore(() => {
-            timer = gsap.delayedCall(hold, () => {
-              show(nextRegular());
-              schedule(3.1);
-            });
-          });
-        };
-        syncWords();
-        if (words.length > 1) {
-          schedule(3);
-          rotateOnClick.current = () => {
-            clicks++;
-            if (clicks % 3 === 0) {
-              show(secretIndex());
-              schedule(4);
-            } else {
-              show(nextRegular());
-              schedule(3.1);
-            }
-          };
-        }
+        // Created before the title split: its onSplit calls rotator.sync().
+        const rotator = createWordRotator(ctx, true);
+        rotateOnClick.current = rotator.click;
 
         if (heroTitle) {
           SplitText.create(heroTitle, {
@@ -530,7 +598,7 @@ export default function Home() {
             // The text stays readable as-is; an auto label would read every rotating word.
             aria: "none",
             onSplit(self) {
-              syncWords();
+              rotator.sync();
               gsap.set(heroTitle, { visibility: "visible" });
               const icons = heroTitle.querySelectorAll("[data-hero-icon]");
               return gsap
@@ -559,7 +627,7 @@ export default function Home() {
           ease: "none",
           scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
         });
-        gsap.to(name, {
+        gsap.to(nameEl, {
           yPercent: 30,
           ease: "none",
           scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
@@ -587,19 +655,23 @@ export default function Home() {
           });
         });
 
-        /* Work: each row is set like a headline, then its rule draws. */
-        gsap.from("[data-projects-top]", {
-          scaleX: 0,
-          duration: 1.4,
-          ease: "expo.inOut",
-          scrollTrigger: { trigger: "[data-projects-top]", start: "top 90%", once: true },
+        /* Standalone rules (above the work list, below the stack) draw in. */
+        gsap.utils.toArray<HTMLElement>("[data-draw-rule]").forEach((rule) => {
+          gsap.from(rule, {
+            scaleX: 0,
+            duration: 1.4,
+            ease: "expo.inOut",
+            scrollTrigger: { trigger: rule, start: "top 92%", once: true },
+          });
         });
+
+        /* Work: each row is set like a headline, then its rule draws. */
         gsap.utils.toArray<HTMLElement>("[data-project]").forEach((row) => {
           const q = gsap.utils.selector(row);
           gsap
             .timeline({ scrollTrigger: { trigger: row, start: "top 88%", once: true } })
             .from(q("[data-rise]"), { yPercent: 110, duration: 1.3 })
-            .from(q("[data-category]"), { y: 12, autoAlpha: 0, duration: 1, stagger: 0.08 }, 0.3)
+            .from(q("[data-row-meta]"), { y: 12, autoAlpha: 0, duration: 1, stagger: 0.08 }, 0.3)
             .from(q(":scope > [data-line]"), { scaleX: 0, duration: 1.4, ease: "expo.inOut" }, 0.1);
         });
 
@@ -615,12 +687,6 @@ export default function Home() {
           if (items.length) {
             tl.from(items, { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.05 }, 0.3);
           }
-        });
-        gsap.from("[data-stack-bottom]", {
-          scaleX: 0,
-          duration: 1.3,
-          ease: "expo.inOut",
-          scrollTrigger: { trigger: "[data-stack-bottom]", start: "top 95%", once: true },
         });
 
         /* Contact: the big line first, then the address and links. */
@@ -641,26 +707,15 @@ export default function Home() {
 
         return () => {
           stopRipple();
-          timer?.kill();
-          gsap.killTweensOf(words);
+          rotator.kill();
           rotateOnClick.current = () => {};
         };
       });
 
-      return () => window.removeEventListener("resize", fitName);
+      return stopFitting;
     },
     { scope }
   );
-
-  // A calm quarter-turn when hovering one of the hero icon discs.
-  const spinIcon = (e: React.MouseEvent<HTMLSpanElement>) => {
-    if (window.matchMedia(REDUCED_MOTION).matches) return;
-    gsap.to(e.currentTarget.firstElementChild, {
-      rotate: "+=90",
-      duration: 0.9,
-      overwrite: "auto",
-    });
-  };
 
   return (
     <div ref={scope} className="contents">
@@ -673,8 +728,8 @@ export default function Home() {
           className="page-shell pt-32 pb-8 min-h-svh flex flex-col"
         >
           <div className="flex-1 flex items-center py-16">
-            {/* Click handling lives on the paragraph: re-splitting the text replaces
-                the word nodes, but never this element. */}
+            {/* Pointer handling lives on the paragraph: re-splitting the text
+                replaces the nodes inside it, but never this element. */}
             <p
               data-hero-title
               data-intro
@@ -686,23 +741,29 @@ export default function Home() {
                 // Quick repeat clicks on the word shouldn't select the statement.
                 if (e.detail > 1 && (e.target as Element).closest("[data-rotator]")) e.preventDefault();
               }}
+              onMouseOver={(e) => {
+                const icon = (e.target as Element).closest("[data-hero-icon]");
+                // Moving between the disc and its own icon shouldn't spin it again.
+                if (!icon || (e.relatedTarget instanceof Node && icon.contains(e.relatedTarget))) return;
+                spinIcon(icon);
+              }}
             >
               {/* Each disc is locked to its neighbouring word so it never starts a line alone. */}
               <span className="font-serif-italic">I build clean</span>{" "}
               <span className="whitespace-nowrap">
                 <span className="font-serif-italic">interfaces</span>{" "}
-                <HeroIcon onMouseEnter={spinIcon}>
+                <HeroIcon>
                   <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                   <line x1="3" y1="9" x2="21" y2="9"></line>
                   <line x1="9" y1="21" x2="9" y2="9"></line>
                 </HeroIcon>
               </span>
-              {/* Desktop-only line break. A <br> would also break on mobile, because the
-                  text splitter treats every <br> as a break even when it is hidden. */}
-              <span aria-hidden="true" className="hidden md:block" /> that{" "}
+              {/* Line break: the serif phrase keeps its own line(s). An empty block
+                  rather than a <br>, which the text splitter handles badly. */}
+              <span aria-hidden="true" className="block" /> that{" "}
               <span className="whitespace-nowrap">
                 feel{" "}
-                <HeroIcon onMouseEnter={spinIcon}>
+                <HeroIcon>
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                 </HeroIcon>
               </span>{" "}
@@ -713,23 +774,23 @@ export default function Home() {
           <div data-hero-meta data-intro>
             <Rule className="mb-6" />
             <div className="grid grid-cols-12 gap-x-6 gap-y-4 text-label font-medium">
-              <span data-meta-item className="col-span-6 md:col-span-3 opacity-60">
+              <span data-meta-item className="col-span-7 lg:col-span-3 whitespace-nowrap opacity-60">
                 Frontend development
               </span>
-              <span data-meta-item className="hidden md:block md:col-span-6 opacity-60">
+              <span data-meta-item className="hidden lg:block lg:col-span-6 opacity-60">
                 React, Next.js, Tailwind CSS, JavaScript
               </span>
               <a
                 data-meta-item
                 href="#work"
-                className="col-span-6 md:col-span-3 text-right opacity-60 hover:opacity-100 transition-opacity focus-ring"
+                className="col-span-5 lg:col-span-3 text-right whitespace-nowrap opacity-60 hover:opacity-100 transition-opacity focus-ring"
               >
                 Selected work ↓
               </a>
             </div>
           </div>
 
-          {/* The name is the page's main heading, sized by fitName() to fill the width. */}
+          {/* The name is the page's main heading, sized by fitToWidth() to fill the width. */}
           <h1
             data-hero-name
             data-intro
@@ -745,11 +806,7 @@ export default function Home() {
         {/* 01 WORK */}
         <EditorialSection id="work" index="01" title="Work">
           <div className="flex flex-col">
-            <span
-              data-projects-top
-              aria-hidden="true"
-              className="block h-px w-full bg-line origin-left"
-            />
+            <Rule data-draw-rule />
             {PROJECTS.map((project, i) => (
               <ProjectRow key={project.title} index={i + 1} project={project} />
             ))}
@@ -771,20 +828,12 @@ export default function Home() {
             {FAMILIAR.map((group) => (
               <StackRow key={group.label} label={group.label} items={group.items} muted />
             ))}
-            <span
-              data-stack-bottom
-              aria-hidden="true"
-              className="block h-px w-full bg-line origin-left"
-            />
+            <Rule data-draw-rule />
           </div>
         </EditorialSection>
 
         {/* 03 CONTACT */}
-        <EditorialSection
-          id="contact"
-          index="03"
-          title="Contact"
-        >
+        <EditorialSection id="contact" index="03" title="Contact">
           <a href={`mailto:${EMAIL}`} data-contact className="block w-fit group focus-ring">
             {/* Size lives on the wrapper: the serif class scales 1.12em from it. */}
             <span className="block text-display">
@@ -793,9 +842,9 @@ export default function Home() {
               </span>
             </span>
             <span className="text-display font-medium flex items-center gap-4 md:gap-8">
-              <Rise>Send an Email</Rise>
+              <Rise>Send an email</Rise>
               <svg
-                className="size-10 md:size-16 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
+                className="size-8 md:size-16 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-300"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -813,7 +862,7 @@ export default function Home() {
             <a
               href={`mailto:${EMAIL}`}
               data-social
-              className="text-lead font-medium opacity-60 hover:opacity-100 transition-opacity focus-ring w-fit"
+              className="text-title font-medium hover:opacity-60 transition-opacity focus-ring w-fit"
             >
               {EMAIL}
             </a>
@@ -840,7 +889,7 @@ export default function Home() {
         <Rule className="mb-6" />
         <div className="flex justify-between items-center text-label font-medium">
           <span data-footer-item className="opacity-60">
-            © {new Date().getFullYear()} Ibrahim Muhammad
+            © <CurrentYear /> Ibrahim Muhammad
           </span>
           <a
             data-footer-item
