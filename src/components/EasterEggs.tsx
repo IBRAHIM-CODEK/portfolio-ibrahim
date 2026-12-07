@@ -16,9 +16,11 @@ const greet = () => {
   greeted = true;
   console.log(
     "%cIbrahim Muhammad%c\nFrontend developer. This site is hand-built with Next.js, Tailwind CSS and GSAP.\n%cPsst: try the Konami code ↑↑↓↓←→←→BA (or press G).",
-    "font: 500 24px/1.2 Inter, system-ui, sans-serif; letter-spacing: -0.04em; color: #1c1c1a;",
-    "font: 400 13px/1.6 Inter, system-ui, sans-serif; color: #1c1c1a;",
-    "font: italic 400 13px/1.6 Georgia, serif; color: #1c1c1a; opacity: 0.6;"
+    // The name is a small card in the site's own colors, so it reads on light and
+    // dark DevTools alike; the other lines take the console theme's text color.
+    "font: 500 24px/1.2 Inter, system-ui, sans-serif; letter-spacing: -0.04em; color: #1c1c1a; background: #f4f4f2; padding: 8px 16px; border-radius: 4px;",
+    "font: 400 13px/1.6 Inter, system-ui, sans-serif;",
+    "font: italic 400 13px/1.6 Georgia, serif;"
   );
 };
 
