@@ -316,10 +316,14 @@ const HERO_WORDS = ["fast.", "intuitive.", "effortless."];
 /** Easter egg: never shown by the cycle, only on every third click of the word. */
 const SECRET_WORD = "handmade.";
 
-const Rotator = ({ onClick }: { onClick?: () => void }) => (
+const Rotator = () => (
   // inline-grid stacks every word in one cell, so the box is as wide as the
-  // longest word and nothing reflows while the words swap.
-  <span data-rotator onClick={onClick} className="inline-grid overflow-hidden align-bottom mask-bleed">
+  // longest word and nothing reflows while the words swap. Clipped vertically
+  // only, so the secret word may run past the box without widening it.
+  <span
+    data-rotator
+    className="relative inline-grid overflow-x-visible overflow-y-clip align-bottom mask-bleed select-none"
+  >
     {HERO_WORDS.map((word, i) => (
       <span
         key={word}
@@ -330,7 +334,13 @@ const Rotator = ({ onClick }: { onClick?: () => void }) => (
         {word}
       </span>
     ))}
-    <span data-word data-secret aria-hidden="true" className="[grid-area:1/1] whitespace-nowrap invisible font-serif-italic">
+    {/* Positioned out of flow, so it never changes the statement's layout. */}
+    <span
+      data-word
+      data-secret
+      aria-hidden="true"
+      className="absolute left-0 top-0 whitespace-nowrap invisible font-serif-italic"
+    >
       {SECRET_WORD}
     </span>
   </span>
@@ -371,7 +381,7 @@ export default function Home() {
         gsap.set("[data-intro]", { visibility: "visible" });
       });
 
-      mm.add(FULL_MOTION, () => {
+      mm.add(FULL_MOTION, (ctx) => {
         /*
          * Fade-and-rise for links that also have a CSS hover transition.
          * Each item fades to its own resting opacity (some sit at 60%), and the
@@ -454,6 +464,62 @@ export default function Home() {
           });
         }
 
+        /*
+         * The last word of the statement cycles, each word rising out of the mask.
+         * Clicking the word skips ahead; every third click shows the secret word.
+         * The title's text splitter rebuilds these nodes on re-split, so
+         * syncWords() runs from its onSplit and re-finds them.
+         */
+        let words: HTMLElement[] = [];
+        let current = 0;
+        let clicks = 0;
+        let timer: gsap.core.Tween | undefined;
+        const secretIndex = () => words.length - 1; // the secret word is rendered last
+        const syncWords = () => {
+          words = gsap.utils.toArray<HTMLElement>("[data-word]");
+          if (words.length < 2) return;
+          // Rebuilt nodes inherit the old inline transforms as text; start clean.
+          gsap.set(words, { clearProps: "transform" });
+          gsap.set(words, { yPercent: 110, autoAlpha: 1 });
+          gsap.set(words[current], { yPercent: 0 });
+        };
+        const show = (i: number) => {
+          if (i === current) return;
+          const ease = "expo.inOut";
+          words.forEach((w, j) => {
+            if (j !== i && j !== current) gsap.set(w, { yPercent: 110, overwrite: true });
+          });
+          gsap.to(words[current], { yPercent: -110, duration: 0.9, ease, overwrite: true });
+          gsap.fromTo(words[i], { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease, overwrite: true });
+          current = i;
+        };
+        const nextRegular = () => (current === secretIndex() ? 0 : (current + 1) % secretIndex());
+        // Created outside the context: a self-rescheduling chain would otherwise
+        // add a few records every cycle for as long as the page stays open.
+        const schedule = (hold: number) => {
+          timer?.kill();
+          ctx.ignore(() => {
+            timer = gsap.delayedCall(hold, () => {
+              show(nextRegular());
+              schedule(3.1);
+            });
+          });
+        };
+        syncWords();
+        if (words.length > 1) {
+          schedule(3);
+          rotateOnClick.current = () => {
+            clicks++;
+            if (clicks % 3 === 0) {
+              show(secretIndex());
+              schedule(4);
+            } else {
+              show(nextRegular());
+              schedule(3.1);
+            }
+          };
+        }
+
         if (heroTitle) {
           SplitText.create(heroTitle, {
             type: "lines",
@@ -464,6 +530,7 @@ export default function Home() {
             // The text stays readable as-is; an auto label would read every rotating word.
             aria: "none",
             onSplit(self) {
+              syncWords();
               gsap.set(heroTitle, { visibility: "visible" });
               const icons = heroTitle.querySelectorAll("[data-hero-icon]");
               return gsap
@@ -483,48 +550,6 @@ export default function Home() {
             ease: "expo.inOut",
           });
           settleIn(metaTl, Array.from(heroMeta.querySelectorAll("[data-meta-item]")), 16, 0.4);
-        }
-
-        /*
-         * The last word of the statement cycles, each word rising out of the mask.
-         * Clicking the word skips ahead; every third click shows the secret word.
-         */
-        const words = gsap.utils.toArray<HTMLElement>("[data-word]");
-        const secret = words.length - 1; // the secret word is rendered last
-        let current = 0;
-        let clicks = 0;
-        let timer: gsap.core.Tween | undefined;
-        const show = (i: number) => {
-          if (i === current) return;
-          const ease = "expo.inOut";
-          words.forEach((w, j) => {
-            if (j !== i && j !== current) gsap.set(w, { yPercent: 110, overwrite: true });
-          });
-          gsap.to(words[current], { yPercent: -110, duration: 0.9, ease, overwrite: true });
-          gsap.fromTo(words[i], { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease, overwrite: true });
-          current = i;
-        };
-        const nextRegular = () => (current === secret ? 0 : (current + 1) % secret);
-        const schedule = (hold: number) => {
-          timer?.kill();
-          timer = gsap.delayedCall(hold, () => {
-            show(nextRegular());
-            schedule(3.1);
-          });
-        };
-        if (words.length > 1) {
-          gsap.set(words.slice(1), { yPercent: 110, autoAlpha: 1 });
-          schedule(3);
-          rotateOnClick.current = () => {
-            clicks++;
-            if (clicks % 3 === 0) {
-              show(secret);
-              schedule(4);
-            } else {
-              show(nextRegular());
-              schedule(3.1);
-            }
-          };
         }
 
         /* The hero gently recedes as you scroll away; the name sinks a little slower. */
@@ -617,6 +642,7 @@ export default function Home() {
         return () => {
           stopRipple();
           timer?.kill();
+          gsap.killTweensOf(words);
           rotateOnClick.current = () => {};
         };
       });
@@ -647,10 +673,19 @@ export default function Home() {
           className="page-shell pt-32 pb-8 min-h-svh flex flex-col"
         >
           <div className="flex-1 flex items-center py-16">
+            {/* Click handling lives on the paragraph: re-splitting the text replaces
+                the word nodes, but never this element. */}
             <p
               data-hero-title
               data-intro
               className="text-display font-medium"
+              onClick={(e) => {
+                if ((e.target as Element).closest("[data-rotator]")) rotateOnClick.current();
+              }}
+              onMouseDown={(e) => {
+                // Quick repeat clicks on the word shouldn't select the statement.
+                if (e.detail > 1 && (e.target as Element).closest("[data-rotator]")) e.preventDefault();
+              }}
             >
               {/* Each disc is locked to its neighbouring word so it never starts a line alone. */}
               <span className="font-serif-italic">I build clean</span>{" "}
@@ -671,7 +706,7 @@ export default function Home() {
                   <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                 </HeroIcon>
               </span>{" "}
-              <Rotator onClick={() => rotateOnClick.current()} />
+              <Rotator />
             </p>
           </div>
 
